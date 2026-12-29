@@ -25,6 +25,8 @@ Never run a fixture whose YAML does not have `runnable: true` and
 
 `tests/hil/basic/` is for primitive driver tests only; `tests/hil/machine/linuxcnc/` is for full machine integration.
 
+Apply `.github/skills/test-scope/SKILL.md` to test design and failure attribution. Native PEv2 regulation performance is outside project acceptance; configuration, invocation, data/status handling and applicable safety, RT and timing requirements remain in scope.
+
 ## Outcomes and evidence terms
 
 Use `.github/skills/hil-tdd/references/result-schema.md`.
