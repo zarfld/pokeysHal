@@ -43,9 +43,19 @@ Unit tests citing an oracle must include:
 
 ## Observations
 
-*No measured observations recorded yet. Add entries after authorized physical fixture runs.*
+*No qualified HIL test-oracle observations recorded yet. Add entries after authorized physical fixture runs.*
 
 The 2026-12-29 operator-reported as-wired baseline is documented in [fixture documentation](../../tests/hil/setups/pokeys57e-loopback-v1.md) (#149). It is installation evidence, not a measured test oracle. Record HIL-030 observations only after applicable gates are met. For each motion observation include physical motor/PEv2 axis and encoder mapping, microstep and PPR/Q settings and their provenance, step-pulse/position units, command/PEv2/encoder start/end and time-aligned samples, expected delta, tolerance and measured error, supply/signal checks, speed/acceleration bound, enable behavior, and cleanup/readback details.
+
+### Operator-reported exploratory encoder check — 2026-12-29 (PR #150)
+
+**Evidence classification:** manual observation using official PoKeys Configuration software, supplied by the operator; no automated HIL test, no verified fixture activation, and not yet a quantitative test oracle. The fixture remains draft/non-runnable. No screenshot is copied into the repository.
+
+- Device serial 27295 displayed by PoKeys Configuration; firmware 4.8.4 displayed after update from 4.7.15. Official configuration utility v4.8.4. Independent HAL identity/readback remains pending (HW-0).
+- Operator reports manually rotating both encoder-coupled shafts and seeing raw values change. Screenshot shows encoder 1 = 7633 ticks, encoder 2 = 4756 ticks, both speeds 0 ticks/min at capture. These are absolute snapshots, not deltas per revolution; no measured displacement or direction is asserted.
+- Visible pin assignments: FE1 A/B on 1/2, FE2 A/B on 5/6, **FE3 A/B on 15/16 also assigned by firmware**. Pin 15 is wired to pin 40 (Z Home loopback). Do not use pin 15 as GPIO output while the fast-encoder assignment owns it; mode separation must be verified before running the relevant loopback or motion test.
+- Positive evidence: encoder input acquisition on both channels works in the manufacturer's utility according to the operator. This is partial evidence for planned HIL-030-02; no HAL driver behavior, counts/rev, direction, crosstalk, signal voltage, supply, drive state, continuity, protection or restoration verified. No motion command or safety test claimed.
+- Next: with motors safely deenergized and no conflicting outputs, record starting/end raw counts and one known full shaft revolution per encoder separately (both directions), capture the x4 sampling setting, check the other encoder remains stationary, and confirm repeatability. Do not treat the current snapshot as a calibration. All automated fixture gates remain unchanged.
 
 ### Pending — to be recorded when fixture is confirmed
 
