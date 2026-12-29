@@ -35,6 +35,8 @@ Establish a baseline before judging the change, confirm that the Red result fail
 8. Timing validation: measured behavior against an explicit threshold and tolerance.
 
 ## Test design rules
+Apply `.github/skills/test-scope/SKILL.md` before selecting acceptance criteria or attributing failures; preserve the distinction between project-owned integration and native PoKeys behavior.
+
 For the affected behavior, consider:
 - expected success path;
 - invalid or unsupported input;
