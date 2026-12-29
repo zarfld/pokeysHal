@@ -94,7 +94,7 @@ Phase-specific instructions auto-apply by directory:
 | Requirements elicitation/analysis | `RequirementsAnalyst` agent |
 | Architecture decisions (ADRs) | `ArchitectureStrategist` agent |
 | TDD implementation | `TDDDriver` agent |
-| Testing/verification | `TestingSpecialist` agent |
+| Testing/verification | `TestingSpecialist` agent; `test-scope` skill (`.github/skills/test-scope/SKILL.md`) |
 | Documentation updates | `DocumentationExpert` agent |
 
 ## Documentation Rules

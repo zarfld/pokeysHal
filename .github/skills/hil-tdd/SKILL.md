@@ -25,7 +25,7 @@ Do not use HIL as a substitute for unit tests.
 
 ## Step A — Classify the requirement
 
-Determine which test layers apply:
+Apply the [test-scope skill](../test-scope/SKILL.md) first to establish the project-owned interface and acceptance boundary. Then determine which test layers apply:
 
 1. Unit test — parser, mailbox, HAL export, inversion logic
 2. Protocol test — async send/parse/retry coverage
@@ -215,15 +215,15 @@ parser, wrong PEv2 mapping, inversion error, async starvation.
 
 Requires RC low-pass filter (4.7 kΩ + 1 µF) at each PWM→ADC connection.
 See `tests/hil/setups/pokeys57e-loopback-v1.md` for wiring constraints.
-**Status**: excluded from v1; RC filter not fitted.
+**Status**: excluded from v1; RC filter presence and electrical behavior not verified.
 
 ### HIL-030 — Pulse engine to fast encoder
 
-**Status**: excluded from v1; HW-3 (motor-enable conflict) unresolved.
+**Status**: excluded from v1; shared enable relocated to pin 7 per operator, HW-3 verification pending. See the [staged HIL-030 qualification plan](../../../tests/hil/setups/pokeys57e-loopback-v1.md#hil-030--staged-motion-qualification-planned-not-executable-in-this-draft) for relative open-loop calibration, independent feedback, and deferred native closed-loop interface verification (function availability must be confirmed). Native regulator performance is outside scope; all fixture gates apply.
 
 ### HIL-040 — Emergency loopback
 
-**Status**: excluded from v1; HW-1/HW-2 (Pin 33/52 vs INI Pin 54) unresolved.
+**Status**: excluded from v1; operator reports 33→52; HW-1 continuity and HW-2 parameter semantics/readback remain unresolved.
 
 ---
 

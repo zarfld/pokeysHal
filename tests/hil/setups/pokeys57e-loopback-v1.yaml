@@ -2,6 +2,9 @@ schema_version: 1
 setup_id: pokeys57e-loopback-v1
 revision: 1
 
+# As-wired baseline 2026-12-29 (#149): operator confirms physical connections;
+# colors, additional wired-but-excluded connections, and motion test plan are in
+# pokeys57e-loopback-v1.md. This is NOT a measurement or activation.
 # Physical continuity of declared loopbacks has NOT been independently confirmed.
 # This definition is derived from the historical external configuration
 # zarfld/LinuxCnc_PokeysLibComp/DM542_XXYZ_mill/Pokeys57E_SimPins.hal.
@@ -43,11 +46,24 @@ capabilities:
 
 # Excluded from v1 scope — hardware questions HW-1/HW-2 unresolved:
 # Pin 33 -> Pin 52 (SimPins.hal) vs PEv2_EmergencyInputPin=54 (INI).
-# Also excluded: pwm-analog-loopback (requires RC filter hardware, not yet fitted).
-# Also excluded: pe-encoder-feedback (motor-enable conflict HW-3 unresolved).
+# Also excluded: pwm-analog-loopback (requires verified RC filter hardware).
+# Reported PWM pairs: 17->41 black, 18->42 white, 19->43 grey,
+# 20->44 violet, 21->45 blue (additional). Spare 27->32 brown is wired.
+# Emergency 33->52 blue is operator-confirmed, continuity/configuration pending.
+# Motor 1 -> FE1 (1 green/2 white), motor 2 -> FE2 (5 green/6 white),
+# motor 3 no encoder; logical PE axis mapping not confirmed. Up to 8 PE axes.
+# Encoder supply/GND/pull-ups and microstep settings unknown.
+# Group fast-encoder enable may claim FE3 pin 15; separate 15->40 loopback
+# mode from encoder mode and verify pin ownership before any output is enabled.
+# Also excluded: pe-encoder-feedback (enable relocated to 7, HW-3 verification pending).
 
 # Reserved pins — must not be used by HIL tests in this setup:
 reserved_pins:
+  - {physical: 1,  reason: "FE1 A (operator-reported; input only)"}
+  - {physical: 2,  reason: "FE1 B (operator-reported; input only)"}
+  - {physical: 5,  reason: "FE2 A (operator-reported; input only)"}
+  - {physical: 6,  reason: "FE2 B (operator-reported; input only)"}
+  - {physical: 7,  reason: "Shared motor enable relocated from pin 1; HW-3 pending"}
   - {physical: 9,  reason: "PE external DATA (OC16-CNC)"}
   - {physical: 11, reason: "PE external CLOCK (OC16-CNC)"}
   - {physical: 51, reason: "PE external LATCH (OC16-CNC)"}
@@ -204,7 +220,7 @@ open_items:
     issue: 138
 
   - id: HW-1
-    description: "Verify physical wiring: does the loopback wire go to Pin 52 or Pin 54?"
+    description: "Operator reports 33 -> 52; verify continuity and reconcile historical INI Pin 54"
     affects: [emergency-loopback]
     issue: 138
 
@@ -214,7 +230,7 @@ open_items:
     issue: 138
 
   - id: HW-3
-    description: "Confirm PEv2_AxisEnableOutputPins_N=1 does not conflict with Fast Encoder 1A on pin 1"
+    description: "Operator relocated enable to pin 7; verify parameter semantics, readback, pin ownership, enable/disable, startup and restoration"
     affects: [pe-encoder-feedback]
     issue: 138
 
