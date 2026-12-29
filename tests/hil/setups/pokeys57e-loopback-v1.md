@@ -6,7 +6,7 @@
 
 ---
 
-> **As-wired update (2026-12-29, #149):** operator-reported wiring and supplied detail photographs are the current physical baseline. No electrical measurement, firmware readback, or test run is recorded. Revision 1 remains draft and non-runnable.
+> **As-wired update (2026-12-29, #149):** operator-reported wiring and supplied detail photographs are the current physical baseline. No independent electrical measurement or registered HIL test run is recorded. Operator-supplied GUI firmware readback and subsequent manual powered-motion observations are recorded in [the observation log](../../../docs/testing/pokeys57e-hil-observations.md). Revision 1 remains draft and non-runnable.
 >
 > **Historical provenance:** The wiring below is derived from the historical external configuration
 > `zarfld/LinuxCnc_PokeysLibComp/DM542_XXYZ_mill/Pokeys57E_SimPins.hal`.
@@ -64,6 +64,8 @@ All other terminals and supply connections are unconfirmed unless otherwise note
 | Physical shaft movement | Not established by internal position | Can observe | Can measure |
 | Independent shaft displacement/direction | No | Only coupled axes | Candidate |
 | Following error / lost-step detection | No independent measurement | Only coupled axes | Candidate after calibration |
+
+**Temporary diagnostic wiring (2026-12-29):** the operator connected PEv2 axis 2 (Y) through the purple PoStep25-256 to Motor 2 / Encoder 2 and observed bidirectional physical motion and signed raw encoder feedback. Do not treat this temporary allocation as the original three-driver wiring or a verified HAL map. See the [dated observation log](../../../docs/testing/pokeys57e-hil-observations.md#dated-operator-reported-pev2-open-loop-motion-and-encoder-2-scaling--2026-12-29-pr-150) for screenshots transcribed, driver-polarity hypothesis, candidate scale and measured residuals. The actual motor part number, encoder multiplier and independent revolution calibration remain pending.
 
 The operator-reported wiring is not a permission to execute tests. All existing verification and motion gates remain unchanged.
 
