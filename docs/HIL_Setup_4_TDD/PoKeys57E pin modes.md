@@ -1,5 +1,7 @@
 # PoKeys57E HIL wiring: available pin modes and reuse
 
+**2026-12-29 as-wired update (#149):** the [fixture baseline](../../tests/hil/setups/pokeys57e-loopback-v1.md) is authoritative for operator-reported connections, colors, physical inventory and staged HIL-030 steps. Historical INI snippets below are provenance, not verified live configuration. The fixture stays draft/non-runnable.
+
 ## 1. Configuration model
 
 For the PoKeys HAL interface, the physical pin number is **1-based**, while the HAL array index is **0-based**:
@@ -37,7 +39,7 @@ Your PoExtBusOC16-CNC is an **external pulse generator without dedicated I/O**. 
 |             9 | Serialized step/direction **DATA**  | Reserved                                        |
 |            11 | Serialized step/direction **CLOCK** | Reserved                                        |
 |            51 | Serialized step/direction **LATCH** | Reserved                                        |
-| Any free GPIO | Shared motor-enable output          | Reserved if configured                          |
+|             7 | Shared motor-enable output (operator-reported relocation) | Reserved; configuration pending |
 |            52 | PEv2 emergency input                | Normally reserved                               |
 |            53 | PEv2 5 kHz charge-pump output       | Normally reserved                               |
 
@@ -76,7 +78,7 @@ All these connections can be reversed for generic GPIO testing because both ends
 | **24 → 29** | X maximum/home   | **24:** GPIO I/O, Counter 24, LCD primary D6, Matrix LED 2 LATCH | **29:** GPIO I/O, LCD RS                                         | GPIO propagation; Matrix-LED latch verification; LCD control-line test               |
 | **25 → 30** | X2 minimum       | **25:** GPIO I/O, Counter 25, LCD primary D5, Matrix LED 2 CLOCK | **30:** GPIO I/O, LCD E                                          | GPIO propagation; Matrix-LED clock verification; LCD enable test                     |
 | **26 → 31** | X2 maximum/home  | **26:** GPIO I/O, Counter 26, LCD primary D4                     | **31:** GPIO I/O, LCD secondary D7                               | GPIO and LCD-bus loopback                                                            |
-| **27 → 32** | Currently unused | **27:** GPIO I/O, Counter 27, Fast Encoder 3 index               | **32:** GPIO I/O, LCD secondary D6                               | Recommended spare stimulus/response line; Fast Encoder 3 index testing               |
+| **27 → 32** | Wired reserve loopback | **27:** GPIO I/O, Counter 27, Fast Encoder 3 index               | **32:** GPIO I/O, LCD secondary D6                               | Recommended spare stimulus/response line; Fast Encoder 3 index testing               |
 | **33 → 52** | PEv2 emergency   | **33:** GPIO I/O, LCD secondary D5                               | **52:** GPIO I/O, PEv2 emergency input, connection-signal output | PEv2 emergency-state test; reverse direction can test connection-signal output       |
 
 The pin-specific LCD, Matrix LED and counter functions are documented in the current PoKeys manual. ([Polabs][3])
@@ -92,6 +94,8 @@ Pin 33 driving pin 52 can validate:
 * motion-buffer stopping
 
 It **does not validate a real emergency-stop system**. The PEv2 manual requires an NC emergency circuit and independent removal of motor power. ([Polabs][2])
+
+Operator confirmed on 2026-12-29 that the blue wire is connected to physical pin 52. Electrical continuity, INI semantics and live configuration remain to verify; no emergency qualification is claimed.
 
 There is also a configuration inconsistency to correct:
 
@@ -151,6 +155,7 @@ The integrated generator additionally uses pins 46, 48 and 49 for STEP X/Y/Z. Th
 | **18 → 42** | GPIO I/O, PWM channel 5             | GPIO I/O, Analog input 42, Counter 42 | PWM duty, frequency and GPIO                     |
 | **19 → 43** | GPIO I/O, PWM channel 4, Counter 19 | GPIO I/O, Analog input 43, Counter 43 | PWM duty/frequency; counters in either direction |
 | **20 → 44** | GPIO I/O, PWM channel 3, Counter 20 | GPIO I/O, Analog input 44, Counter 44 | PWM duty/frequency; counters in either direction |
+| **21 → 45** | GPIO I/O, PWM channel 2 | GPIO I/O, Analog input 45 | Operator-reported additional PWM/ADC connection; filter and modes unverified |
 
 Pins 17–22 are the PWM outputs, and pins 41–47 are 12-bit analog inputs. The listed counter capabilities also apply to pins 19, 20 and 41–44. ([Polabs][3])
 
@@ -203,10 +208,10 @@ The analog-input voltage must remain within 0–3.3 V. Digital outputs produce a
 
 | Feedback path                                   | PoKeys pins | Available modes                           | Current use              |
 | ----------------------------------------------- | ----------: | ----------------------------------------- | ------------------------ |
-| PE axis 1 → OC16-CNC → PoStep → motor → encoder | **1 and 2** | GPIO I/O, Counter 1/2, Fast Encoder 1 A/B | End-to-end axis feedback |
-| PE axis 3 → OC16-CNC → PoStep → motor → encoder | **5 and 6** | GPIO I/O, Counter 5/6, Fast Encoder 2 A/B | End-to-end axis feedback |
+| Motor 1 → encoder 1 (PE axis mapping pending) | **1 and 2** | GPIO I/O, Counter 1/2, Fast Encoder 1 A/B | End-to-end axis feedback |
+| Motor 2 → encoder 2 (PE axis mapping pending) | **5 and 6** | GPIO I/O, Counter 5/6, Fast Encoder 2 A/B | End-to-end axis feedback |
 
-Fast Encoder 1 uses pins 1 and 2, while Fast Encoder 2 uses pins 5 and 6. ([Polabs][3])
+Fast Encoder 1 uses pins 1 and 2, while Fast Encoder 2 uses pins 5 and 6. ([Polabs][3]) Group fast-encoder activation can also claim FE3 pins 15/16; verify ownership before switching modes, as pin 15 is wired to pin 40 for the Z Home loopback. Keep that loopback inactive during encoder mode if FE3 is claimed; do not activate conflicting outputs.
 
 Pins 5 and 6 have a hardware coupling restriction on PoKeys57E: when either is configured as an output, both must be configured as outputs. This is irrelevant while they are encoder inputs but must be handled by any GPIO direction-change test. ([Polabs][3])
 
@@ -249,7 +254,7 @@ Suitable assertions include:
 
 The OC16-CNC documentation uses pin 1 as the default motor-enable output but explicitly permits another free GPIO. ([Polabs][1])
 
-Your pin 1 is used as **Fast Encoder 1 A**, and the INI repeatedly contains:
+Operator reports pin 1 is now wired to **Fast Encoder 1 A** and the shared enable wire was moved to physical pin 7. The historical INI repeatedly contains:
 
 ```ini
 PEv2_AxisEnableOutputPins_0=1
@@ -258,7 +263,7 @@ PEv2_AxisEnableOutputPins_2=1
 PEv2_AxisEnableOutputPins_6=1
 ```
 
-If that parameter contains a physical output-pin number, it conflicts with Fast Encoder 1 A. The motor-enable signal should then be moved to an otherwise unused GPIO, for example pin 27/32 only after removing that loopback, or another genuinely free pin outside the HIL harness.
+If that parameter contains a physical output-pin number, it conflicts with Fast Encoder 1 A. Update the actual configuration only after confirming parameter semantics; verify pin 7 enable polarity/startup/disable and restore behavior. Pin 27/32 remains wired for loopback. Keep the fixture blocked until HW-3 verification is complete.
 
 ---
 
@@ -272,7 +277,7 @@ If that parameter contains a physical output-pin number, it conflicts with Fast 
 51  PE external LATCH
 52  PE emergency input
 53  PE charge pump
-x   Selected motor-enable GPIO
+7   Shared motor-enable GPIO (operator reported; config not verified)
 1/2 Encoder 1 feedback
 5/6 Encoder 2 feedback
 ```
@@ -292,6 +297,7 @@ x   Selected motor-enable GPIO
 18 -> 42
 19 -> 43
 20 -> 44
+21 -> 45 (operator-reported additional connection)
 ```
 
 ## Available only after changing pulse-generator type
