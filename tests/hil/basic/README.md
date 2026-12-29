@@ -10,7 +10,7 @@ driver hardware contracts — not machine behavior.
 
 - Direct digital output → input loopback (HIL-010)
 - PWM/ADC loopback (HIL-020, requires RC filter hardware, not yet in v1)
-- Pulse engine → fast encoder feedback (HIL-030, pending HW-3 resolution)
+- Pulse engine → fast encoder feedback (HIL-030, pending HW-3 verification; see [planned sequence](../setups/pokeys57e-loopback-v1.md#hil-030--staged-motion-qualification-planned-not-executable-in-this-draft))
 
 ## What does NOT belong here
 
@@ -56,8 +56,8 @@ Tests must run in ID order. Each layer depends on the previous passing.
 | HIL-000 | Identity and HAL export | Not yet implemented |
 | HIL-010 | Direct digital loopback | Not yet implemented |
 | HIL-020 | PWM/ADC loopback | Excluded from v1 (RC filter required) |
-| HIL-030 | PE to fast encoder loopback | Excluded from v1 (HW-3 open) |
-| HIL-040 | Emergency loopback | Excluded from v1 (HW-1/HW-2 open) |
+| HIL-030 | PE to fast encoder loopback | Excluded from v1 (enable relocated, HW-3 verification pending) |
+| HIL-040 | Emergency loopback | Excluded from v1 (33→52 operator-reported, HW-1/HW-2 verification pending) |
 
 ## Running
 
