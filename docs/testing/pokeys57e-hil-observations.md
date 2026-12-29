@@ -43,7 +43,9 @@ Unit tests citing an oracle must include:
 
 ## Observations
 
-*No observations recorded yet. Add entries after physical fixture runs.*
+*No measured observations recorded yet. Add entries after authorized physical fixture runs.*
+
+The 2026-12-29 operator-reported as-wired baseline is documented in [fixture documentation](../../tests/hil/setups/pokeys57e-loopback-v1.md) (#149). It is installation evidence, not a measured test oracle. Record HIL-030 observations only after applicable gates are met. For each motion observation include physical motor/PEv2 axis and encoder mapping, microstep and PPR/Q settings and their provenance, step-pulse/position units, command/PEv2/encoder start/end and time-aligned samples, expected delta, tolerance and measured error, supply/signal checks, speed/acceleration bound, enable behavior, and cleanup/readback details.
 
 ### Pending — to be recorded when fixture is confirmed
 
@@ -57,4 +59,4 @@ Unit tests citing an oracle must include:
 - HIL-P57E-DIO-008: Physical Pin 15 → Pin 40 loopback (z-home)
 
 All pending until HW-4 (physical continuity) and HW-5 (polarity) are confirmed.
-See issue #138.
+See historical skeleton issue #138 and documentation follow-up #149.
