@@ -6,14 +6,67 @@
 
 ---
 
-> **Provenance notice**: The wiring below is derived from the historical external configuration
+> **As-wired update (2026-12-29, #149):** operator-reported wiring and supplied detail photographs are the current physical baseline. No electrical measurement, firmware readback, or test run is recorded. Revision 1 remains draft and non-runnable.
+>
+> **Historical provenance:** The wiring below is derived from the historical external configuration
 > `zarfld/LinuxCnc_PokeysLibComp/DM542_XXYZ_mill/Pokeys57E_SimPins.hal`.
 > That file supports the documented indexing convention but does not verify the
-> present fixture wiring. Physical continuity has not been independently
+> present fixture wiring. The updated operator-reported connections below supersede historical physical assumptions. Physical continuity has not been independently
 > confirmed. All loopbacks are marked `status: unconfirmed` in the YAML until
 > verified by a continuity or controlled toggle test (HW-4).
 
 ---
+
+
+## Operator-reported as-wired baseline — 2026-12-29
+
+Source: operator's explicit pin-by-pin wiring inventory and detail photos, motor/encoder mapping confirmed by operator. This is installation evidence, not `HIL-observed` test-oracle evidence. Direction labels for loopbacks indicate intended test direction only; the mode must be verified before energizing.
+
+| Physical connection | Wire color | Intended function |
+|---|---|---|
+| 1 → Encoder 1 A | green | Fast encoder 1 A |
+| 2 → Encoder 1 B | white | Fast encoder 1 B |
+| 5 → Encoder 2 A | green | Fast encoder 2 A |
+| 6 → Encoder 2 B | white | Fast encoder 2 B |
+| 7 → PoExtBus-CNC | not confirmed | shared axis enable (relocated from pin 1) |
+| 9 → PoExtBus-CNC | not confirmed | external PE DATA |
+| 11 → PoExtBus-CNC | not confirmed | external PE CLOCK |
+| 51 | white visible at terminal | expected external PE LATCH; remote endpoint continuity not confirmed |
+| 12 → 37 | violet | Y Limit− |
+| 13 → 38 | grey | Y Home |
+| 14 → 39 | white | Z Limit− |
+| 15 → 40 | black | Z Home; conflicts with FE3 A |
+| 17 → 41 | black | PWM6/ADC |
+| 18 → 42 | white | PWM5/ADC |
+| 19 → 43 | grey | PWM4/ADC |
+| 20 → 44 | violet | PWM3/ADC |
+| 21 → 45 | blue | PWM2/ADC (additional connection) |
+| 23 → 28 | green | X Limit− |
+| 24 → 29 | yellow | X Home |
+| 25 → 30 | orange | X2 Limit− |
+| 26 → 31 | red | X2 Home |
+| 27 → 32 | brown | spare loopback (connected, not in runnable scope) |
+| 33 → 52 | blue | emergency input simulation; historical INI selects 54 |
+| 3, 4, 8, 10, 16 | — | explicitly reported unconnected |
+
+All other terminals and supply connections are unconfirmed unless otherwise noted. Pin 53 remains reserved; no physical wire is asserted. Do not infer free pins from omissions. Index inputs 9/11/27 must remain disabled while used for PE/loopback. Pin 15 is occupied by Z Home; adding FE3 requires a deliberate wiring change. The fast-encoder configuration may enable the three decoder pairs as a group (protocol 0xCE). Before enabling FE1/2, verify whether FE3 also claims pins 15/16; keep both endpoints of 15→40 high impedance/input and exclude that loopback while fast encoders own pin 15. Do not silently run HIL-010 and HIL-030 with conflicting pin modes. If mode separation cannot be established, stop and seek approval for a wiring/fixture revision. UFE inputs 12/13 are occupied by loopbacks.
+
+### Motion inventory and coverage
+
+- PoKeys57E + PoExtBusOC16-CNC, three PoStep-family drivers and three stepper motors. Purple driver marked PoStep25-256 V1.00; other driver revisions, step angles, currents, microstep settings and supply voltages remain unverified.
+- Two LPD3806-600BM-G5-24C encoders, nominal 600 P/R per channel, direct mechanical coupling. Verify actual quadrature resolution and output levels; proposed 5–24 V supply range and NPN open collector are secondary-source specifications, not measured hardware. Red Vcc, black 0 V, green A, white B, G shield per encoder label. Actual encoder supply, common ground, pull-ups, shield termination and short-circuit/current protection are unconfirmed.
+- Motor 1 ↔ encoder 1; motor 2 ↔ encoder 2; motor 3 has no encoder. This is physical motor identification, not a confirmed zero-based PEv2/HAL axis map. Verify actual mapping by bounded one-axis movements.
+- External PE supports up to eight internal axes: validate the configured/enabled axes, raw status and HAL export before assuming all eight are exercised. Three physical motor channels exist; two have measured feedback. Internal PE position is not physical shaft measurement.
+
+| Capability | PEv2 internal (up to 8) | Physical motors (3) | Encoder-coupled motors (2) |
+|---|---|---|---|
+| Command/state/position/buffer | Candidate for all configured axes | Yes, after verification | Yes, after verification |
+| Physical shaft movement | Not established by internal position | Can observe | Can measure |
+| Independent shaft displacement/direction | No | Only coupled axes | Candidate |
+| Following error / lost-step detection | No independent measurement | Only coupled axes | Candidate after calibration |
+
+The operator-reported wiring is not a permission to execute tests. All existing verification and motion gates remain unchanged.
+
 
 ## Pin numbering invariant
 
@@ -84,6 +137,7 @@ OC16-CNC external generator.
 
 | Physical pin | Function | Reason |
 |---|---|---|
+| 7 | Shared motor enable | Relocated per operator; configuration/readback pending |
 | 9 | PE external DATA | OC16-CNC reserved |
 | 11 | PE external CLOCK | OC16-CNC reserved |
 | 51 | PE external LATCH | OC16-CNC reserved |
@@ -98,9 +152,9 @@ OC16-CNC external generator.
 
 | Capability | Reason excluded |
 |---|---|
-| Emergency loopback (Pin 33 → Pin 52) | HW-1: the historical external configuration points to 52; the INI says `PEv2_EmergencyInputPin=54`. Unresolved. |
-| PWM → ADC loopback | Requires RC low-pass filter (4.7 kΩ + 1 µF) at each connection. Not yet fitted. |
-| PE → fast encoder feedback | HW-3: `PEv2_AxisEnableOutputPins_N=1` may conflict with Fast Encoder 1A on pin 1. |
+| Emergency loopback (Pin 33 → Pin 52) | Operator confirms wiring to 52; HW-1 electrical verification and HW-2 parameter semantics/readback remain open (historical INI says 54). |
+| PWM → ADC loopback | Requires verified RC low-pass filter for analog duty measurement (4.7 kΩ + 1 µF proposed); actual presence unconfirmed. Pin 21→45 is added to the reported inventory only. |
+| PE → fast encoder feedback | Enable wire moved to pin 7; HW-3 remains open until parameter semantics, configuration and safe enable behavior are verified. See staged HIL-030 plan below. |
 
 ---
 
@@ -109,15 +163,55 @@ OC16-CNC external generator.
 | ID | Question | Blocking |
 |---|---|---|
 | HW-0 | Confirm actual PoKeys57E identity and firmware version | Fixture identity and activation |
-| HW-1 | Is the emergency loopback wired to Pin 52 or Pin 54? | Emergency tests |
+| HW-1 | Operator reports Pin 52; independently verify continuity to 52 and reconcile historical Pin 54 INI. | Emergency tests |
 | HW-2 | Is `PEv2_EmergencyInputPin` a physical pin number or API index? | Emergency tests |
-| HW-3 | Does `PEv2_AxisEnableOutputPins_N=1` conflict with Fast Encoder 1A on pin 1? | PE/encoder tests |
+| HW-3 | Verify enable relocation to pin 7 by continuity, configuration/readback (physical pin vs API index), polarity, startup/disable and restoration; pins 1/2/5/6 must remain inputs. | PE/encoder tests |
 | HW-4 | Physical continuity of all declared loopback pairs confirmed? | All loopbacks |
 | HW-5 | Polarity/pull-up configuration of loopback endpoints? | Polarity fields in YAML |
 
-Track these in issue #138.
+Historical infrastructure issue #138 is closed; #149 records the documentation update. Hardware qualification remains outstanding.
 
 ---
+
+
+## HIL-030 — staged motion qualification (planned; not executable in this draft)
+
+December acceptance: one encoder-coupled physical axis demonstrates repeatable commanded/PEv2/measured displacement with safe restoration. Second axis is additional capacity. Do not attach full LinuxCNC machine stack to primitive tests. Follow the HIL-TDD skill, all fixture gates and the result schema; no motion or pulse engine operation while draft. Establish quantitative tolerances, speed/acceleration and travel/time bounds before executing; no invented PASS thresholds. Unverified behavior requires a bounded, separately authorized discovery observation under a verified fixture, not a fabricated Red result.
+
+Preconditions: independently confirm wiring continuity, series protection where required, supply polarity and measured A/B LOW/HIGH with isolated encoder test and appropriate pull-ups (never pull to 12/24 V), common GND, actual pin ownership, driver enable safe state, device identity/firmware, mapping, HAL names, encoder configuration and index disabled, FE3/pin-15 ownership conflict resolved for the selected mode, physical clearance and independent motor-power cutoff. Do not energize any loopback whose destination mode is unknown. Use exclusive lock and record restoration even on failure. Obtain actual motor step angles, driver microstep settings, current, PE units and direction before setting the oracle.
+
+| ID | Planned test | Expected observable (after prerequisite verification) |
+|---|---|---|
+| HIL-030-01 | Set/read encoder configuration (FE1/2, direction, x4, index off) | Readback matches requested settings; no GPIO output contention |
+| HIL-030-02 | Manual rotation, motor power disabled | Counts change on selected encoder only; measured counts per revolution and direction established |
+| HIL-030-03 | Minimal bounded single-axis move, independent encoder acquisition | Selected physical motor/encoder moves; other channel unchanged within documented tolerance |
+| HIL-030-04 | Forward/reverse and sign | PE and normalized encoder delta agree in direction |
+| HIL-030-05 | Known step displacement versus encoder delta | Measured delta agrees with independently established scale within agreed tolerance |
+| HIL-030-06 | Reverse to reference | Net displacement returns within documented tolerance |
+| HIL-030-07 | Repeat bounded moves | Record repeatability and residual; no unexplained count discontinuities |
+| HIL-030-08 | Two-axis motion | Independent FE1/2 deltas and PE axis mapping agree; no cross-talk |
+| HIL-030-09 | Bounded speed/load sweep | Record encoder count error, update cadence and PE behavior; stop at first limit/unsafe behavior |
+| HIL-030-10 | Verify motor disabled; bounded command only if safe and permitted | No physical motor motion; report PE internal state separately; do not infer physical position from PE |
+
+Steps 01–07 plus cleanup constitute the proposed first-axis baseline; 08–10 are follow-on qualification, not substitutes for the original one-axis objective. Test IDs are planned, not implemented. PEv2 internal status/position on configured axes including unpopulated outputs can be exercised separately but never proves physical motion.
+
+### Calibration and independent oracle
+
+For a directly coupled encoder, let motor step angle be alpha degrees, microstep divisor M, encoder cycles per revolution PPR, quadrature multiplier Q. Then:
+
+```text
+step_pulses_per_rev = (360 / alpha) * M
+encoder_counts_per_rev = PPR * Q
+expected_encoder_delta = delta_step_pulses * encoder_counts_per_rev / step_pulses_per_rev
+error_counts = signed_measured_encoder_delta - expected_encoder_delta
+```
+
+Use signed counts normalized to the confirmed mechanical direction; compare deltas from a common baseline, account for quantization, settling, time alignment and wrap. Use PE position delta as pulse delta only after confirming units and behavior; verify physical pulse count independently when necessary. Example (not fixture settings): 1.8 degrees, 1/16, 600 PPR and x4 → 3200 step pulses/rev, 2400 counts/rev, 0.75 counts/pulse. Do not fit the tolerance to the outcome. Validate scale independently using known physical rotation and driver settings, not merely by adjusting scale until command and feedback agree.
+
+Record commanded position, PE internal CurrentPosition, measured encoder count, actual settings, timestamp/sample cadence, signed normalized error, axis mapping, measured voltages, expected/observed results, tolerance source, abort reason and cleanup/readback. Use the observation template and result schema. Count loss and mechanical missed steps are not automatically distinguishable; investigate coupling, driver, quadrature acquisition, and timing.
+
+Closed-loop regulation is a later scope. PEv2 MPG encoder mapping is a command input, not proof of native feedback control; verify protocol/firmware capability before using it. Never map a motor-coupled encoder to jog input as an assumed feedback loop. Host-based closed loop also requires stability, latency, limits and independent safety validation. See [PoKeys PEv2 manual](https://www.poscope.com/wp-content/uploads/downloads/Pokeys/Manuals/PoKeys%20Pulse%20engine%20v2%20-%20user%20manual.pdf) and [PoKeys protocol specification](https://www.poscope.com/wp-content/uploads/downloads/Pokeys/Manuals/PoKeys%20-%20protocol%20specification.pdf).
+
 
 ## Safety rules
 
