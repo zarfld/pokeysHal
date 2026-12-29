@@ -40,6 +40,7 @@ Full 13-rule contract: `docs/engineering-discipline.md`. C/RT architecture: `.gi
 
 ## Workflow Defaults
 
+- Before defining or reviewing tests, apply `.github/skills/test-scope/SKILL.md`: verify project-owned parameterization and use of native PoKeys functions; native regulation performance is outside project scope. Existing safety and RT/timing requirements remain mandatory.
 - Establish a failing test or reproducible check before changing behavior.
 - Keep changes scoped to an issue or clearly stated task.
 - Run relevant build and verification commands before claiming completion.
