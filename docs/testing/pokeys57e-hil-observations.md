@@ -120,6 +120,17 @@ Arithmetic: 10800/7200 = 1.5 exactly; reverse leg 1: delta PE = -2531, delta E2 
 
 - **Operator scope clarification (2026-12-29):** the observed speed/stall behavior was reproduced solely using the official PoKeys Configuration utility and the connected hardware/firmware, without PoKeysHAL, PoKeysLibComp or LinuxCNC in the command/feedback path. Treat it as a physical fixture operating-envelope observation, not a defect or regression of either project. The exact limiting mechanism within the motor/driver/supply/mechanics/PoKeys firmware chain is unresolved; no attribution to a specific component is established. Future project HIL acceptance must stay within an independently qualified fixture operating envelope, and a speed-induced physical stall must be distinguished from an independently demonstrated software defect. The official-tool observation does not establish that our software is correct at any speed or that a stall is safe; no test acceptance condition or activation gate changes.
 
+
+**Post-hardware-reboot manual full-speed jog series (2026-12-29, operator supplied; official PoKeys Configuration only):** same temporary axis 2/Y → PoStep25-256 → Motor 2 → FE2. Operator reports rebooting the hardware, taking new points and jogging at the configured maximum. New common displayed zero reference (not a mechanically homed reference). GUI after reboot displays `Maximum speed` = 7297 pulses/s, `Maximum acceleration` = 9999 pulses/s², `Maximum deceleration` = 9999 pulses/s², `Jog speed` = 100%, `Lock settings` checked; external PE, 8 channels, Speed mode, MPG Encoder Disabled. This supports retained displayed settings after reboot, not independent HAL readback or a measured plateau pulse rate.
+
+| Sample | PEv2 Y position | E2 raw counts | E2 speed display (ticks/min) | Expected E2 (1.5 × PE) | Residual (actual − expected) |
+|---|---:|---:|---:|---:|---:|
+| Restart baseline | 0 | 0 | 0 | 0 | 0 |
+| Positive position | 23847 | 35772 | -454834 | 35770.5 | +1.5 |
+| Negative position | -10595 | -15893 | -425105 | -15892.5 | -0.5 |
+
+Reverse leg delta PE = -34442, delta E2 = -51665, expected -51663, residual -2 counts. Max absolute common-baseline residual across the readable screenshots = 1.5 counts. Both nonzero-position captures display nonzero negative encoder speeds with PE axis status Stopped, so they are not established settled/time-aligned endpoint or maximum-speed measurements. E1 and visible other encoder positions remain zero. Only three readable screenshots are transcribed; a fourth attachment could not be inspected. This independent post-reboot series supports the +1.5 ratio in both signed position ranges at operator-reported full jog setting, distinct from the earlier potentially reference-lost stall series. It does not establish a safe sustainable maximum, repeatability under load, full-turn calibration, a dynamic error bound, or project software/RT correctness. No named HIL test executed, no changes to fixture YAML or approved operating envelope. 
+
 ### Pending — to be recorded when fixture is confirmed
 
 - HIL-P57E-DIO-001: Physical Pin 23 → Pin 28 loopback (x-limit-negative)
